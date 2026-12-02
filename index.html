@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة آل نهيان أبو زايد التعليمية</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #07050f;
+      --bg-grad: radial-gradient(circle at top right, #231247 0%, #0d081c 48%, #07050f 100%);
+      --glass: rgba(24, 15, 48, 0.72);
+      --glass-strong: rgba(34, 21, 68, 0.88);
+      --border: rgba(168, 85, 247, 0.34);
+      --border-bright: rgba(216, 180, 254, 0.65);
+      --purple: #8b5cf6;
+      --purple-light: #c084fc;
+      --glow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(139, 92, 246, 0.22);
+      --text: #f5f3ff;
+      --muted: #b7aed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(13, 8, 28, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-btn, .btn, .social-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .menu-btn:hover, .btn:hover, .social-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-bright);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6d28d9, #a855f7);
+      border-color: var(--border-bright);
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--purple-light);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -310px;
+      width: 295px;
+      height: 100vh;
+      z-index: 60;
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: right 0.28s ease;
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .sidebar.open {
+      right: 0;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--glow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(11, 7, 23, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      outline: none;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--purple-light);
+    }
+
+    .option-item {
+      display: block;
+      width: 100%;
+      text-align: right;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(18, 11, 36, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .option-item.selected {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: var(--purple-light);
+    }
+
+    .ask-ai-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(13, 8, 28, 0.85);
+      border: 1px dashed rgba(192, 132, 252, 0.45);
+    }
+
+    .chat-log {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(9, 5, 20, 0.65);
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      background: rgba(139, 92, 246, 0.26);
+      border: 1px solid var(--border);
+    }
+
+    .msg.ai {
+      align-self: flex-end;
+      background: rgba(31, 19, 64, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+    }
+
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(14, 9, 28, 0.72);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      margin-top: 8px;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .social-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(18, 11, 36, 0.8);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .social-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-bright);
+      box-shadow: 0 8px 22px rgba(139, 92, 246, 0.24);
+    }
+
+    .social-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .social-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .social-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 12px;
+    }
+
+    .copy-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(34, 21, 68, 0.85);
+      color: var(--purple-light);
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-bright);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 14px 34px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="row-actions" style="justify-content: space-between;">
+      <strong style="color: var(--purple-light);">☰ القائمة الرئيسية</strong>
+      <button class="btn" onclick="toggleMenu(false)">✕</button>
+    </div>
+    <p class="muted">اختر القسم المطلوب:</p>
+    <button class="btn btn-primary" onclick="switchSection('quiz')">القدرات والتحصيلي</button>
+    <button class="btn" onclick="switchSection('pdf')">توليد الأسئلة من الملفات</button>
+    <button class="btn" onclick="switchSection('assistant')">المساعد الذكي</button>
+  </aside>
+
+  <header class="topbar">
+    <div class="row-actions">
+      <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
+      <span class="brand-title">منصة آل نهيان أبو زايد</span>
+    </div>
+    <div class="muted" id="activeUserBadge">طالب: زائر</div>
+  </header>
+
+  <main class="container">
+    <section class="glass-card">
+      <div class="grid-2">
+        <div>
+          <h3>تسجيل وتعديل اسم المستخدم</h3>
+          <p class="muted">يُحفظ اسمك ونقاطك وتفاعلك تلقائياً على جهازك.</p>
+          <input type="text" id="usernameInput" placeholder="اكتب اسمك هنا..." />
+          <button class="btn btn-primary" onclick="saveUsername()">حفظ الاسم</button>
+        </div>
+
+        <div>
+          <h3>لوحة المتصدرين والأكثر تفاعلاً</h3>
+          <p class="muted" id="activitySummary">التفاعل: 0 اختبار | 0 ملف | 0 سؤال ذكاء اصطناعي</p>
+          <div id="leaderboardList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-quiz" class="section active glass-card">
+      <div class="row-actions" style="justify-content: space-between; margin-bottom: 14px;">
+        <div>
+          <h2>القدرات والتحصيلي</h2>
+          <p class="muted" id="quizMeta">اختر الإجابة أو اطلب شرحاً فورياً للسؤال</p>
+        </div>
+        <select id="trackSelect" style="max-width: 220px; margin: 0;" onchange="renderQuestion()">
+          <option value="all">جميع الأقسام</option>
+          <option value="قدرات">القدرات</option>
+          <option value="تحصيلي">التحصيلي</option>
+        </select>
+      </div>
+
+      <div id="questionBox"></div>
+
+      <div class="row-actions" style="margin-top: 14px;">
+        <button class="btn" onclick="prevQuestion()">السابق</button>
+        <button class="btn btn-primary" onclick="nextQuestion()">التالي</button>
+        <button class="btn" onclick="openQuestionAI()">اسأل الذكاء الاصطناعي عن هذا السؤال</button>
+      </div>
+
+      <div class="ask-ai-box" id="questionAiBox" style="display: none;">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom: 8px;">
+          <strong style="color: var(--purple-light);">شرح السؤال والاختيارات</strong>
+          <button class="btn" onclick="document.getElementById('questionAiBox').style.display='none'">إغلاق</button>
+        </div>
+        <div id="questionAiReply" class="muted">جارٍ تجهيز الشرح...</div>
+        <input type="text" id="followUpInput" placeholder="اطرح سؤال متابعة حول نفس السؤال..." />
+        <button class="btn btn-primary" onclick="sendFollowUpAI()">إرسال سؤال المتابعة</button>
+      </div>
+    </section>
+
+    <section id="sec-pdf" class="section glass-card">
+      <h2>توليد الأسئلة من الملفات</h2>
+      <p class="muted">ارفع ملف PDF أو TXT أو الصق نصاً لتوليد أسئلة اختيار من متعدد من محتوى النص فقط مع شرح الحل وحفظ الاختبار.</p>
+
+      <label class="muted">رفع ملف (PDF / TXT):</label>
+      <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
+
+      <label class="muted">أو الصق النص هنا:</label>
+      <textarea id="sourceText" rows="6" placeholder="الصق المحتوى الدراسي هنا..."></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label class="muted">عدد الأسئلة:</label>
+          <select id="questionCount">
+            <option value="5">5 أسئلة</option>
+            <option value="10">10 أسئلة</option>
+            <option value="15">15 سؤالاً</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">القسم:</label>
+          <select id="generatedTrack">
+            <option value="قدرات">القدرات</option>
+            <option value="تحصيلي">التحصيلي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="generateQuizFromText()">توليد الأسئلة وحفظ الاختبار</button>
+        <button class="btn" onclick="loadSavedGeneratedQuiz()">عرض آخر اختبار محفوظ</button>
+      </div>
+
+      <div id="generatedResult" style="margin-top: 18px;"></div>
+    </section>
+
+    <section id="sec-assistant" class="section glass-card">
+      <div class="row-actions" style="justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <h2>المساعد الذكي</h2>
+          <p class="muted">اسأل عن القوانين والدروس واشرح خطوة بخطوة.</p>
+        </div>
+        <button class="btn" onclick="clearChat()">مسح المحادثة</button>
+      </div>
+
+      <div class="row-actions" style="margin-bottom: 12px;">
+        <input type="password" id="apiKeyInput" style="flex: 1; margin: 0;" placeholder="أدخل مفتاح الذكاء الاصطناعي ليُحفظ على متصفحك فقط..." />
+        <button class="btn" onclick="saveApiKey()">حفظ المفتاح محلياً</button>
+      </div>
+
+      <div class="chat-log" id="chatLog">
+        <div class="msg ai">أهلاً بك في منصة آل نهيان أبو زايد. اكتب سؤالك أو القانون الذي تريد شرحه خطوة بخطوة.</div>
+      </div>
+
+      <div class="row-actions">
+        <input type="text" id="chatInput" style="flex: 1; margin: 0;" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+        <button class="btn btn-primary" onclick="sendChatMessage()">إرسال</button>
+      </div>
+    </section>
+
+    <section class="glass-card">
+      <h3>التواصل الاجتماعي</h3>
+      <p class="muted" id="copyStatus">الواتساب والسناب والإنستقرام — فتح مباشر أو نسخ سريع للروابط.</p>
+      <div class="social-grid" id="socialCardsContainer"></div>
+    </section>
+  </main>
+
+  <footer>
+    جميع الحقوق محفوظة © آل نهيان أبو زايد
+  </footer>
+
+  <script>
+    const API_KEY_STORAGE = "alnhyan_ai_key_v1";
+
+    const SOCIAL_LINKS = {
+      whatsapp: {
+        name: "الواتساب",
+        handle: "تواصل واتساب",
+        url: "https://wa.me/"
+      },
+      snapchat: {
+        name: "السناب شات",
+        handle: "حساب سناب شات",
+        url: "https://www.snapchat.com/"
+      },
+      instagram: {
+        name: "الإنستقرام",
+        handle: "حساب إنستقرام",
+        url: "https://www.instagram.com/"
+      }
+    };
+
+    const baseQuestions = [
+      {
+        track: "قدرات",
+        q: "إذا كان سعر سلعة 200 ريال وخُصم منها 15%، فما السعر بعد الخصم؟",
+        options: ["160 ريال", "170 ريال", "175 ريال", "185 ريال"],
+        answer: 1,
+        steps: "قيمة الخصم = 200 × 0.15 = 30 ريال. السعر بعد الخصم = 200 - 30 = 170 ريال."
+      },
+      {
+        track: "تحصيلي",
+        q: "ما وحدة قياس الشحنة الكهربائية في النظام الدولي؟",
+        options: ["الأمبير", "الفولت", "الكولوم", "الأوم"],
+        answer: 2,
+        steps: "في النظام الدولي للوحدات (SI)، تُقاس الشحنة الكهربائية بالكولوم (C)."
+      },
+      {
+        track: "قدرات",
+        q: "عددان متتاليان مجموعهما 45، ما العدد الأكبر؟",
+        options: ["21", "22", "23", "24"],
+        answer: 2,
+        steps: "نفرض العددين س و س + 1. إذن 2س + 1 = 45 => 2س = 44 => س = 22، والعدد الأكبر 23."
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("alnhyan_platform_state_v1") || "null") || {
+      username: "طالب",
+      points: 120,
+      stats: { quizzes: 0, files: 0, ai: 0 },
+      leaders: [
+        { name: "آل نهيان أبو زايد", points: 260 },
+        { name: "طالب متفوق", points: 190 },
+        { name: "مشارك نشط", points: 140 }
+      ],
+      savedGeneratedQuiz: []
+    };
+
+    let currentIndex = 0;
+    let selectedAnswers = {};
+
+    function getApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (!val) return;
+      localStorage.setItem(API_KEY_STORAGE, val);
+      alert("تم حفظ المفتاح على متصفحك فقط ولن يُرفع ضمن الكود.");
+    }
+
+    function saveState() {
+      localStorage.setItem("alnhyan_platform_state_v1", JSON.stringify(state));
+      renderUserAndLeaderboard();
+    }
+
+    function toggleMenu(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+      document.getElementById("overlay").classList.toggle("show", open);
+    }
+
+    function switchSection(sec) {
+      toggleMenu(false);
+      document.querySelectorAll(".section").forEach(el => el.classList.remove("active"));
+      document.getElementById("sec-" + sec).classList.add("active");
+    }
+
+    function saveUsername() {
+      const val = document.getElementById("usernameInput").value.trim();
+      if (!val) return;
+      state.username = val;
+      saveState();
+    }
+
+    function renderSocialCards() {
+      const container = document.getElementById("socialCardsContainer");
+      const items = [SOCIAL_LINKS.whatsapp, SOCIAL_LINKS.snapchat, SOCIAL_LINKS.instagram];
+      container.innerHTML = items.map(item => `
+        <div class="social-card">
+          <div class="social-head">
+            <strong>${item.name}</strong>
+            <span class="muted">${item.handle}</span>
+          </div>
+          <div class="social-actions">
+            <a class="social-btn" href="${item.url}" target="_blank" rel="noopener">فتح ${item.name}</a>
+            <button class="copy-btn" onclick="copyLink('${item.url}', '${item.name}')">نسخ الرابط</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function copyLink(url, label) {
+      const statusEl = document.getElementById("copyStatus");
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          statusEl.textContent = `تم نسخ رابط ${label} بنجاح.`;
+        }).catch(() => {
+          statusEl.textContent = `رابط ${label}: ${url}`;
+        });
+      } else {
+        statusEl.textContent = `رابط ${label}: ${url}`;
+      }
+    }
+
+    function renderUserAndLeaderboard() {
+      document.getElementById("activeUserBadge").textContent = `طالب: ${state.username} | ${state.points} نقطة`;
+      document.getElementById("usernameInput").value = state.username === "طالب" ? "" : state.username;
+      document.getElementById("activitySummary").textContent =
+        `الأكثر تفاعلاً: ${state.stats.quizzes} تفاعل اختبارات | ${state.stats.files} توليد من ملف | ${state.stats.ai} استخدام للمساعد الذكي`;
+
+      const merged = [
+        ...state.leaders.filter(l => l.name !== state.username),
+        { name: state.username, points: state.points }
+      ].sort((a, b) => b.points - a.points).slice(0, 5);
+
+      const medals = ["🥇", "🥈", "🥉", "4", "5"];
+      document.getElementById("leaderboardList").innerHTML = merged.map((item, idx) => `
+        <div class="leader-row">
+          <span><strong>${medals[idx]}</strong> ${item.name}</span>
+          <span style="color: var(--purple-light); font-weight: 700;">${item.points} نقطة</span>
+        </div>
+      `).join("");
+    }
+
+    function getFilteredQuestions() {
+      const track = document.getElementById("trackSelect").value;
+      const combined = [...baseQuestions, ...(state.savedGeneratedQuiz || [])];
+      return track === "all" ? combined : combined.filter(q => q.track === track);
+    }
+
+    function renderQuestion() {
+      const list = getFilteredQuestions();
+      if (!list.length) {
+        document.getElementById("questionBox").innerHTML = "<p class='muted'>لا توجد أسئلة في هذا القسم حالياً.</p>";
+        return;
+      }
+      if (currentIndex >= list.length) currentIndex = 0;
+      const item = list[currentIndex];
+      const chosen = selectedAnswers[currentIndex];
+
+      document.getElementById("quizMeta").textContent = `القسم: ${item.track} — سؤال ${currentIndex + 1} من ${list.length}`;
+      document.getElementById("questionBox").innerHTML = `
+        <h3 style="margin-bottom: 10px;">${item.q}</h3>
+        ${item.options.map((opt, idx) => `
+          <button class="option-item ${chosen === idx ? "selected" : ""}" onclick="chooseOption(${idx})">
+            ${opt}
+          </button>
+        `).join("")}
+        ${chosen !== undefined ? `
+          <div style="margin-top: 12px; color: var(--purple-light);">
+            ${chosen === item.answer ? "إجابة صحيحة (+10 نقاط)" : "إجابة غير صحيحة — الإجابة الصحيحة: " + item.options[item.answer]}
+            <div class="muted" style="margin-top: 4px;">خطوات الحل: ${item.steps || "راجع الشرح مع المساعد الذكي."}</div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function chooseOption(idx) {
+      const list = getFilteredQuestions();
+      const item = list[currentIndex];
+      if (selectedAnswers[currentIndex] === undefined && idx === item.answer) {
+        state.points += 10;
+      }
+      selectedAnswers[currentIndex] = idx;
+      state.stats.quizzes += 1;
+      saveState();
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      currentIndex = Math.max(0, currentIndex - 1);
+      renderQuestion();
+    }
+
+    async function callAI(promptText) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        return "أدخل مفتاح الذكاء الاصطناعي أولاً في خانة المفتاح داخل قسم المساعد الذكي ليُحفظ محلياً على متصفحك.";
+      }
+
+      state.stats.ai += 1;
+      state.points += 2;
+      saveState();
+
+      try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) return text;
+      } catch (e) {}
+
+      return "تعذر الاتصال المباشر بخدمة الذكاء الاصطناعي حالياً، تحقق من صحة المفتاح أو الشبكة ثم أعد المحاولة.";
+    }
+
+    async function openQuestionAI() {
+      const list = getFilteredQuestions();
+      const item = list[currentIndex];
+      if (!item) return;
+      const box = document.getElementById("questionAiBox");
+      const reply = document.getElementById("questionAiReply");
+      box.style.display = "block";
+      reply.textContent = "جارٍ تحليل السؤال والاختيارات خطوة بخطوة...";
+      const prompt = `اشرح هذا السؤال بالعربية بوضوح وخطوات مختصرة، ووضح سبب صحة الإجابة الصحيحة وسبب خطأ الخيارات الأخرى:\nالسؤال: ${item.q}\nالخيارات: ${item.options.join(" | ")}\nالإجابة الصحيحة: ${item.options[item.answer]}`;
+      reply.textContent = await callAI(prompt);
+    }
+
+    async function sendFollowUpAI() {
+      const input = document.getElementById("followUpInput");
+      const qText = input.value.trim();
+      if (!qText) return;
+      const list = getFilteredQuestions();
+      const item = list[currentIndex];
+      const reply = document.getElementById("questionAiReply");
+      reply.textContent = "جارٍ الإجابة على سؤال المتابعة...";
+      input.value = "";
+      reply.textContent = await callAI(`السؤال الأصلي: ${item?.q || ""}\nسؤال المتابعة: ${qText}\nأجب بالعربية وخطوات واضحة.`);
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const log = document.getElementById("chatLog");
+      log.innerHTML += `<div class="msg user">${text}</div>`;
+      input.value = "";
+      const pendingId = "ai_" + Date.now();
+      log.innerHTML += `<div class="msg ai" id="${pendingId}">جارٍ التفكير وشرح الخطوات...</div>`;
+      log.scrollTop = log.scrollHeight;
+      const answer = await callAI("أنت مساعد تعليمي عربي يشرح القوانين والدروس خطوة بخطوة بوضوح:\n" + text);
+      document.getElementById(pendingId).textContent = answer;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearChat() {
+      document.getElementById("chatLog").innerHTML =
+        `<div class="msg ai">تم مسح المحادثة. اكتب سؤالك الجديد.</div>`;
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith(".txt")) {
+        document.getElementById("sourceText").value = await file.text();
+      } else if (file.name.toLowerCase().endsWith(".pdf") && window.pdfjsLib) {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let extracted = "";
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          extracted += content.items.map(s => s.str).join(" ") + "\n";
+        }
+        document.getElementById("sourceText").value = extracted.trim();
+      }
+    }
+
+    async function generateQuizFromText() {
+      const source = document.getElementById("sourceText").value.trim();
+      if (!source) {
+        alert("ارفع ملفاً أو الصق نصاً أولاً.");
+        return;
+      }
+      const count = Number(document.getElementById("questionCount").value);
+      const track = document.getElementById("generatedTrack").value;
+      const out = document.getElementById("generatedResult");
+      out.innerHTML = "<p class='muted'>جارٍ توليد الأسئلة من محتوى النص فقط...</p>";
+
+      const prompt = `أنشئ ${count} أسئلة اختيار من متعدد باللغة العربية اعتماداً على النص التالي فقط دون إضافة معلومات خارجية. أعد النتيجة بصيغة JSON فقط كمصفوفة كائنات كل كائن يحوي:
+{"track":"${track}","q":"السؤال","options":["أ","ب","ج","د"],"answer":0,"steps":"خطوات الحل"}
+النص:
+${source.slice(0, 6000)}`;
+
+      const raw = await callAI(prompt);
+      let parsed = [];
+      try {
+        const match = raw.match(/\[[\s\S]*\]/);
+        parsed = JSON.parse(match ? match[0] : raw);
+      } catch (e) {}
+
+      if (!Array.isArray(parsed) || !parsed.length) {
+        const sentences = source.split(/[.!؟\n]+/).map(s => s.trim()).filter(s => s.length > 25);
+        parsed = Array.from({ length: Math.min(count, Math.max(1, sentences.length)) }, (_, i) => ({
+          track,
+          q: `سؤال (${i + 1}) بناءً على النص: أي مما يلي ورد في العبارة التالية: "${sentences[i % sentences.length].slice(0, 90)}"؟`,
+          options: [
+            sentences[i % sentences.length].slice(0, 55),
+            "معلومة غير واردة في النص",
+            "عكس ما ذكر في النص",
+            "خيار إضافي افتراضي"
+          ],
+          answer: 0,
+          steps: "الرجوع مباشرة إلى العبارة المستخرجة من النص المدخل."
+        }));
+      }
+
+      state.savedGeneratedQuiz = parsed;
+      state.stats.files += 1;
+      state.points += 15;
+      saveState();
+
+      out.innerHTML = parsed.map((item, i) => `
+        <div class="glass-card" style="margin-bottom: 12px;">
+          <strong>سؤال ${i + 1} (${item.track || track}):</strong> ${item.q}
+          <div class="muted" style="margin-top: 6px;">الإجابة الصحيحة: ${item.options?.[item.answer] ?? ""}</div>
+          <div class="muted">خطوات الحل: ${item.steps ?? ""}</div>
+        </div>
+      `).join("");
+    }
+
+    function loadSavedGeneratedQuiz() {
+      const out = document.getElementById("generatedResult");
+      if (!state.savedGeneratedQuiz?.length) {
+        out.innerHTML = "<p class='muted'>لا يوجد اختبار محفوظ بعد.</p>";
+        return;
+      }
+      out.innerHTML = state.savedGeneratedQuiz.map((item, i) => `
+        <div class="glass-card" style="margin-bottom: 12px;">
+          <strong>سؤال ${i + 1}:</strong> ${item.q}
+          <div class="muted" style="margin-top: 6px;">الإجابة الصحيحة: ${item.options?.[item.answer] ?? ""}</div>
+          <div class="muted">خطوات الحل: ${item.steps ?? ""}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("apiKeyInput").value = getApiKey();
+    renderSocialCards();
+    renderUserAndLeaderboard();
+    renderQuestion();
+  </script>
+</body>
+</html>
